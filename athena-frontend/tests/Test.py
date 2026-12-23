@@ -453,7 +453,9 @@ class TestTC06_Questions:
         driver.find_element(By.CSS_SELECTOR, "button[data-filter='mcq']").click()
         time.sleep(0.4)
         cards = driver.find_elements(By.CSS_SELECTOR, "#questionsList [class*='qCard']")
-        assert all("mcqCard" in c.get_attribute("class") for c in cards), \
+        assert cards and all(c.get_attribute("data-kind") == "mcq" and
+                             len(c.find_elements(By.CSS_SELECTOR, "[role='button']")) >= 2
+                             for c in cards), \
             "Only MCQ cards should be visible after MCQ filter"
 
     def test_reveal_answer_button_present(self, driver):

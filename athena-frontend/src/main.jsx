@@ -8,9 +8,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
     <Toaster
-      position="bottom-right"
+      position="top-center"
       toastOptions={{
         style: {
+          pointerEvents: 'none',
           background: '#1c1f2b',
           color: '#e8e4d9',
           border: '1px solid #272b3a',

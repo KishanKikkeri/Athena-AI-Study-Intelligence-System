@@ -14,7 +14,7 @@ const FILTERS = [
 function MCQCard({ q, idx }) {
   const [selected, setSelected] = useState(null)
   return (
-    <div className={`${styles.qCard} ${styles.mcqCard}`} id={`question-${idx}`}>
+    <div className={styles.qCard} data-kind={q.type} id={`question-${idx}`}>
       <div className={styles.qHeader}>
         <span className={`${styles.qNum} ${styles.numMCQ}`}>{idx+1}</span>
         <span className={`${styles.badge} ${styles.badgeMCQ}`}>MCQ</span>
@@ -53,7 +53,7 @@ function MCQCard({ q, idx }) {
 function SACard({ q, idx, long }) {
   const [revealed, setRevealed] = useState(false)
   return (
-    <div className={`${styles.qCard} ${long ? styles.longCard : styles.shortCard}`} id={`question-${idx}`}>
+    <div className={styles.qCard} data-kind={q.type} id={`question-${idx}`}>
       <div className={styles.qHeader}>
         <span className={`${styles.qNum} ${long ? styles.numLong : styles.numShort}`}>{idx+1}</span>
         <span className={`${styles.badge} ${long ? styles.badgeLong : styles.badgeShort}`}>
@@ -153,8 +153,8 @@ export default function QuestionsView({ settings, hasIngested }) {
           <div className={styles.list} id="questionsList">
             {filtered.map((q, i) =>
               q.type === 'mcq'
-                ? <MCQCard key={i} q={q} idx={i} />
-                : <SACard  key={i} q={q} idx={i} long={q.type === 'long'} />
+                ? <MCQCard key={questions.indexOf(q)} q={q} idx={i} />
+                : <SACard  key={questions.indexOf(q)} q={q} idx={i} long={q.type === 'long'} />
             )}
           </div>
         </>
