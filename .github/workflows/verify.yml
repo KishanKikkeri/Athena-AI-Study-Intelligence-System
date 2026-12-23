@@ -13,11 +13,6 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt reportlab playwright
       - run: python -m unittest discover -s tests -v
-      - name: Resolve updated frontend lock and record public npm dependency metadata
-        working-directory: athena-frontend
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit
-          gzip -c package-lock.json | base64 -w 3000 | sed "s/^/LOCKDATA /"
       - run: docker build -t athena .
       - run: |
           docker run -d --name study -p 127.0.0.1:8000:8000 athena

@@ -72,3 +72,23 @@ class Study(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             with patch.dict(os.environ, ATHENA_DATA=str(self.path)):
                 self.assertEqual(self.client.post("/generate/notes", json={"model":"gemini"}).status_code, 503)
+
+    def test_adversarial_provider_output(self):
+        self.upload("facts.txt", TEXT)
+        with patch("app.study.httpx.post") as call:
+            call.return_value.raise_for_status.return_value.json.return_value = {"response": "[1,0]"}
+            response = self.client.post("/generate/notes", json={"model": "ollama", "count": 1})
+            self.assertIn("Indigo turbines", response.json()["notes"])
+            call.return_value.raise_for_status.return_value.json.return_value = {"response": "[9000]"}
+            self.assertEqual(self.client.post("/generate/notes", json={"model":"ollama"}).status_code, 503)
+
+    def test_held_out_retrieval(self):
+        passages = ["Helios routes cargo through Norvell.",
+                    "Tarquin stores fuel at Junction Delta.",
+                    "Xenon cells power the Isara rover."]
+        self.upload("reference.txt", " ".join(passages))
+        for query, expected in [("Helios", 0), ("Tarquin fuel", 1), ("Isara rover", 2)]:
+            answer = self.client.post("/chat", json={"question": query}).json()
+            self.assertEqual(answer["sources"][0]["quote"], passages[expected])
+        for query in ("Tidal forces", "Who discovered penicillin?", "Zinc density"):
+            self.assertEqual(self.client.post("/chat", json={"question": query}).json()["sources"], [])
