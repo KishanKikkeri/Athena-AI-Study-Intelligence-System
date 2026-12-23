@@ -8,3 +8,10 @@
   .shell :global(#navbar) { overflow-x:auto; flex-shrink:0 }
   .main { flex:none; min-height:60vh }
 }
+@media(min-width:761px) {
+  .body :global(#sidebar) { width:clamp(235px,23vw,320px); flex-shrink:0 }
+  .main :global(#chatView) { height:100% }
+}
+@media(max-width:960px) {
+  .shell :global(#navbar) { padding-inline:12px; gap:14px; overflow-x:auto }
+}

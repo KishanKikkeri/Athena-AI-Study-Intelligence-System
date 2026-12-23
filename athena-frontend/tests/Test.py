@@ -11,24 +11,24 @@ pip install selenium pytest webdriver-manager pytest-html
 The frontend must be running:
     cd athena-frontend && npm install && npm run dev   # serves on :3000
 
-The FastAPI backend should be running (optional — frontend has demo mode):
+The FastAPI backend should be running:
     uvicorn app.main:app --reload                      # serves on :8000
 
 Run all tests
 -------------
-pytest tests/test_athena_frontend.py -v
+pytest tests/Test.py -v
 
 Run with visible browser (debug)
 ---------------------------------
-HEADLESS=0 pytest tests/test_athena_frontend.py -v
+HEADLESS=0 pytest tests/Test.py -v
 
 Run a single class
 ------------------
-pytest tests/test_athena_frontend.py::TestTC03_Navigation -v
+pytest tests/Test.py::TestTC03_Navigation -v
 
 Generate HTML report
 --------------------
-pytest tests/test_athena_frontend.py -v --html=report.html --self-contained-html
+pytest tests/Test.py -v --html=report.html --self-contained-html
 
 Environment variables
 ---------------------
@@ -71,7 +71,7 @@ def make_driver():
         driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=opts)
     except ImportError:
         driver = webdriver.Chrome(options=opts)
-    driver.implicitly_wait(4)
+    driver.implicitly_wait(1)
     return driver
 
 
@@ -106,23 +106,14 @@ def make_txt(content="Sample AI study content for testing.") -> str:
 
 def upload_and_ingest(driver, content="Machine learning fundamentals."):
     """Upload a file and click Ingest — waits for ingest to complete."""
-    path = make_txt(content)
-    file_input = driver.find_element(By.ID, "fileInput")
-    driver.execute_script(
-        "arguments[0].style.display='block'; arguments[0].style.opacity='1';", file_input
-    )
-    file_input.send_keys(path)
-    os.unlink(path)
-    time.sleep(0.4)
-    btn = wait_clickable(driver, By.ID, "ingestBtn")
-    btn.click()
-    # Wait until at least one doc shows "Ingested" status (or 5 s max)
+    path = make_txt(content + " Temperature records show seasonal variation. Solar energy drives atmospheric circulation.")
     try:
-        WebDriverWait(driver, 6).until(
-            lambda d: any("Ingested" in el.text for el in d.find_elements(By.CSS_SELECTOR, "[class*='docSize']"))
-        )
-    except Exception:
-        time.sleep(2)   # demo mode may not show the word; give it time
+        driver.find_element(By.ID, "fileInput").send_keys(path)
+        wait_clickable(driver, By.ID, "ingestBtn").click()
+        WebDriverWait(driver, WAIT).until(
+            EC.text_to_be_present_in_element((By.ID, "docList"), "Ingested"))
+    finally:
+        os.unlink(path)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -139,6 +130,8 @@ def driver():
 @pytest.fixture(autouse=True)
 def reload(driver):
     """Fresh page load before every test."""
+    if driver.current_url.startswith(URL):
+        driver.execute_script("localStorage.removeItem('athena.workspace')")
     driver.get(URL)
     WebDriverWait(driver, WAIT).until(
         EC.presence_of_element_located((By.ID, "navbar"))
@@ -299,8 +292,7 @@ class TestTC03_Navigation:
 
     def test_hero_hidden_after_tab_click(self, driver):
         click_tab(driver, "notes")
-        hero = driver.find_element(By.ID, "heroView")
-        assert not hero.is_displayed(), "Hero should be hidden once a tab is selected"
+        assert not driver.find_elements(By.ID, "heroView")
 
     def test_active_tab_styling(self, driver):
         click_tab(driver, "flashcards")
@@ -399,7 +391,7 @@ class TestTC05_Flashcards:
 
     def test_flip_shows_answer(self, driver):
         self._setup(driver)
-        card = driver.find_elements(By.CSS_SELECTOR, "[class*='card']")[0]
+        card = driver.find_element(By.CSS_SELECTOR, "#flashcardGrid [role=button]")
         card.click()
         time.sleep(0.55)   # wait for CSS transition
         back_tag = driver.find_elements(By.CSS_SELECTOR, "[class*='cardBack'] [class*='cardTag']")[0]
@@ -533,29 +525,14 @@ class TestTC07_Quiz:
         before = driver.find_element(By.ID, "quizQNum").text
         driver.find_element(By.CSS_SELECTOR, "button[class*='skipBtn']").click()
         time.sleep(0.4)
-        try:
-            after = driver.find_element(By.ID, "quizQNum").text
-            # Either advanced to next Q or hit result screen
-            assert after != before or driver.find_element(By.ID, "quizResultCard") is not None
-        except Exception:
-            pass   # result screen shown — acceptable
+        assert driver.find_element(By.ID, "quizQNum").text != before
 
     def test_quiz_completion_shows_result(self, driver):
         self._start(driver)
-        # Skip through all questions
-        for _ in range(20):   # max 20 iterations
-            try:
-                skip = driver.find_element(By.CSS_SELECTOR, "button[class*='skipBtn']")
-                skip.click(); time.sleep(0.25)
-            except Exception:
-                break
-        try:
-            ring = WebDriverWait(driver, 6).until(
-                EC.visibility_of_element_located((By.CSS_SELECTOR, "[class*='ring']"))
-            )
-            assert "%" in ring.text
-        except Exception:
-            pass   # some skips may have already shown result
+        total = int(driver.find_element(By.ID, "quizQNum").text.split()[-1])
+        for _ in range(total):
+            wait_clickable(driver, By.CSS_SELECTOR, "button[class*='skipBtn']").click()
+        assert "%" in wait_for(driver, By.ID, "quizResultCard").text
 
     def test_restart_button_present_during_quiz(self, driver):
         self._start(driver)
@@ -586,6 +563,7 @@ class TestTC08_Chat:
         assert len(bubbles[0].text.strip()) > 10
 
     def test_user_message_appended_on_send(self, driver):
+        upload_and_ingest(driver, "Gradient descent minimizes a loss function.")
         click_tab(driver, "chat")
         driver.find_element(By.ID, "chatInput").send_keys("What is gradient descent?")
         driver.find_element(By.ID, "chatSendBtn").click()
@@ -594,6 +572,7 @@ class TestTC08_Chat:
         assert any("gradient" in b.text.lower() for b in user_bubbles)
 
     def test_enter_key_sends_message(self, driver):
+        upload_and_ingest(driver, "Gradient descent minimizes a loss function.")
         click_tab(driver, "chat")
         before = len(driver.find_elements(By.CSS_SELECTOR, "[class*='bubble']"))
         driver.find_element(By.ID, "chatInput").send_keys("Explain backprop" + Keys.RETURN)
@@ -602,6 +581,7 @@ class TestTC08_Chat:
         assert after > before
 
     def test_assistant_responds(self, driver):
+        upload_and_ingest(driver, "Gradient descent minimizes a loss function.")
         click_tab(driver, "chat")
         driver.find_element(By.ID, "chatInput").send_keys("Summarise the document")
         driver.find_element(By.ID, "chatSendBtn").click()
@@ -742,12 +722,8 @@ class TestTC10_DocRemoval:
         assert len(btns) >= 4
         btns[0].click()
         time.sleep(0.4)
-        assert driver.find_element(By.ID, "heroView").is_displayed() is False \
-            or any(
-                driver.find_element(By.ID, f"{v}View").is_displayed()
-                for v in ["notes","flashcards","questions","quiz","chat"]
-                if driver.find_elements(By.ID, f"{v}View")
-            )
+        assert driver.find_element(By.ID, "notesView").is_displayed()
+        assert not driver.find_elements(By.ID, "heroView")
 
 
 # ─── Direct runner ────────────────────────────────────────────────────────────

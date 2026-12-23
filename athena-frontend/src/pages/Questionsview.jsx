@@ -108,7 +108,7 @@ export default function QuestionsView({ settings, hasIngested }) {
   const filtered = filter === 'all' ? questions : questions.filter(q => q.type === filter)
 
   const copy = () => {
-    const txt = filtered.map((q,i) => `${i+1}. [${q.type}] ${q.question}\nAnswer: ${q.answer ?? q.options?.[q.answer]}`).join('\n\n')
+    const txt = filtered.map((q,i) => `${i+1}. [${q.type}] ${q.question}\nAnswer: ${q.options?.[q.answer] ?? q.answer}`).join('\n\n')
     navigator.clipboard.writeText(txt)
     toast.success('Questions copied!')
   }
@@ -121,7 +121,7 @@ export default function QuestionsView({ settings, hasIngested }) {
 
       <GenerateBar
         title="Generate Questions"
-        description="Creates exam-ready MCQs, short answers, and essay questions."
+        description="Practice source-based recall and explanations."
         btnLabel="Generate Questions"
         onGenerate={generate}
         loading={loading}

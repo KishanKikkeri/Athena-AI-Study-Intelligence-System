@@ -41,14 +41,14 @@ export default function NotesView({ settings, hasIngested }) {
 
   return (
     <div className={styles.view} id="notesView">
-      <ViewHeader title="Structured Notes" subtitle="AI-generated study notes from your documents">
+      <ViewHeader title="Structured Notes" subtitle="Key passages from your documents">
         <SmallBtn onClick={copy}   id="copyNotesBtn">📋 Copy</SmallBtn>
         <SmallBtn onClick={download} id="downloadNotesBtn">💾 Download</SmallBtn>
       </ViewHeader>
 
       <GenerateBar
         title="Generate Study Notes"
-        description="Creates concise, structured notes with key concepts and summaries."
+        description="Collects source excerpts with page references where available."
         btnLabel="Generate Notes"
         onGenerate={generate}
         loading={loading}

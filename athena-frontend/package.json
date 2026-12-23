@@ -7,7 +7,7 @@
     "dev": "vite --port 3000",
     "build": "vite build",
     "preview": "vite preview --port 3000",
-    "test:selenium": "pytest tests/test_athena_frontend.py -v",
+    "test:selenium": "pytest tests/Test.py -v",
     "lint": "eslint src --ext .jsx,.js"
   },
   "dependencies": {

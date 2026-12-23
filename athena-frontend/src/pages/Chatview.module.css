@@ -88,4 +88,9 @@
   flex-shrink: 0;
 }
 .sendBtn:hover:not(:disabled) { background: #d4b97e; }
-.sendBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.sendBtn:disabled { opacity: 0.45; cursor: not-allowed; }.bubble { white-space:pre-wrap; overflow-wrap:anywhere }
+@media(max-width:760px) {
+  .messages { padding:14px }
+  .bubble { max-width:95% }
+  .wrap { height:70dvh }
+}

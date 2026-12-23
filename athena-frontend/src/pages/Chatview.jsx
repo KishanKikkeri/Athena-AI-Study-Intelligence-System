@@ -5,7 +5,7 @@ import styles from './Chatview.module.css'
 
 const WELCOME = {
   role: 'assistant',
-  text: "Hello! I'm Athena 🦉, your AI study companion. Ingest your documents via the sidebar, then ask me anything — explanations, summaries, quiz questions, key concepts, and more.",
+  text: "Hello! I'm Athena 🦉, your AI study companion. Ingest your documents via the sidebar, then ask a question using terms from your source. I’ll show matching passages and references.",
 }
 
 export default function ChatView({ hasIngested, settings }) {

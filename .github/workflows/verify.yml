@@ -18,5 +18,9 @@ jobs:
           docker run -d --name study -p 127.0.0.1:8000:8000 athena
           curl --retry 15 --retry-all-errors --retry-delay 1 -fsS localhost:8000/api/
           python tests/browser.py
+      - name: Run existing Selenium regression suite against the deployed frontend
+        run: |
+          pip install pytest selenium
+          ATHENA_URL=http://127.0.0.1:8000 pytest -q athena-frontend/tests/Test.py --tb=short
       - if: failure()
         run: docker logs study || true
