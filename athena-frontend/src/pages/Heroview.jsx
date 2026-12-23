@@ -1,9 +1,9 @@
 import React from 'react'
-import styles from './HeroView.module.css'
+import styles from './Heroview.module.css'
 
 const STEPS = [
   { n:'1', icon:'📂', title:'Upload Files', desc:'Drop any PDF, TXT, MD or DOCX into the sidebar.' },
-  { n:'2', icon:'⚡', title:'Ingest',       desc:'Click "Ingest Documents" to index into ChromaDB.' },
+  { n:'2', icon:'⚡', title:'Ingest',       desc:'Click "Ingest Documents" to index your documents.' },
   { n:'3', icon:'🧠', title:'Generate',     desc:'Choose a mode and let the AI build your content.' },
   { n:'4', icon:'🎯', title:'Test Yourself', desc:'Take auto-generated quizzes and track your score.' },
 ]

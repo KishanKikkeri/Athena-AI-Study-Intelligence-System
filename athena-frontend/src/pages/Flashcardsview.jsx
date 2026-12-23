@@ -1,17 +1,8 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { generateFlashcards, apiError } from '../services/api'
-import { Spinner, GenerateBar, NoIngest, ViewHeader, SmallBtn } from '../components/UI'
-import styles from './FlashcardsView.module.css'
-
-const MOCK_CARDS = [
-  { question: 'What is Machine Learning?', answer: 'A subset of AI that enables systems to learn from data and improve without explicit programming.' },
-  { question: 'What is Gradient Descent?', answer: 'An optimisation algorithm that minimises a loss function by iteratively adjusting parameters in the direction of steepest descent.' },
-  { question: 'What is Overfitting?', answer: 'When a model learns the training data too well, including noise, and fails to generalise to new unseen data.' },
-  { question: 'What is Backpropagation?', answer: 'An algorithm for training neural networks by computing gradients of the loss w.r.t. each parameter using the chain rule.' },
-  { question: 'What is Regularisation?', answer: 'Techniques (L1, L2, Dropout) that reduce overfitting by penalising model complexity.' },
-  { question: 'What is a Transformer?', answer: 'A neural network architecture based on self-attention mechanisms, foundational to modern LLMs like GPT and BERT.' },
-]
+import { Spinner, GenerateBar, NoIngest, ViewHeader, SmallBtn } from '../components/Ui'
+import styles from './Flashcardsview.module.css'
 
 function FlashCard({ q, a }) {
   const [flipped, setFlipped] = useState(false)
@@ -51,9 +42,8 @@ export default function FlashcardsView({ settings, hasIngested }) {
       const data = await generateFlashcards({ count: settings.count, model: settings.model })
       setCards(data.flashcards || data)
       toast.success(`${(data.flashcards || data).length} flashcards generated!`)
-    } catch {
-      setCards(MOCK_CARDS)
-      toast('Demo mode: showing sample flashcards', { icon: '💡' })
+    } catch (err) {
+      toast.error(apiError(err))
     } finally {
       setLoading(false)
     }

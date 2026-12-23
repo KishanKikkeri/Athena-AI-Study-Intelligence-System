@@ -42,7 +42,7 @@ export default function Sidebar({ documents, addFiles, removeDoc, ingest, ingest
             accept=".pdf,.txt,.md,.docx"
             multiple
             style={{ display: 'none' }}
-            onChange={e => addFiles([...e.target.files])}
+            onChange={e => { addFiles([...e.target.files]); e.target.value = "" }}
           />
           <div className={styles.uploadIcon}>📂</div>
           <div className={styles.uploadLabel}>Drop files or click</div>
@@ -101,16 +101,18 @@ export default function Sidebar({ documents, addFiles, removeDoc, ingest, ingest
       <section className={styles.section}>
         <div className={styles.sectionLabel}>Settings</div>
         <div className={styles.field}>
-          <label htmlFor="modelSelect">LLM Model</label>
+          <label htmlFor="modelSelect">Passage ranking</label>
           <select
             id="modelSelect"
             value={settings.model}
             onChange={e => setSettings(s => ({ ...s, model: e.target.value }))}
           >
+            <option value="local">Local · private</option>
             <option value="gemini">Gemini</option>
             <option value="groq">Groq</option>
             <option value="ollama">Ollama</option>
           </select>
+          {settings.model !== "local" && <small>Selected excerpts and questions go to this provider.</small>}
         </div>
         <div className={styles.field}>
           <label htmlFor="countInput">Output Count</label>

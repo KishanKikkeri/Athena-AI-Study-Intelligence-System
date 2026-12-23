@@ -43,7 +43,7 @@ export default function Navbar({ activeTab, setActiveTab, apiOnline }) {
         <span id="statusText" className="mono">
           {apiOnline === null    ? 'connecting…'
           : apiOnline === true   ? 'API online'
-          : 'API offline (demo mode)'}
+          : 'API offline'}
         </span>
       </div>
     </nav>

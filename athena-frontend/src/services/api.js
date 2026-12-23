@@ -22,7 +22,13 @@ import axios from 'axios'
 // In production (or when running without the proxy), set VITE_API_URL env var
 const BASE = import.meta.env.VITE_API_URL || '/api'
 
+let workspace = localStorage.getItem('athena.workspace')
+if (!workspace) {
+  workspace = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')
+  localStorage.setItem('athena.workspace', workspace)
+}
 const client = axios.create({
+  headers: { 'X-Workspace': workspace },
   baseURL: BASE,
   timeout: 120_000, // 2 min — LLM calls can be slow
 })
@@ -53,7 +59,7 @@ export async function uploadFile(file, onProgress) {
 // Backend: POST /generate/notes
 // Body:    { count?: number, model?: string }
 // Returns: { notes: string }
-export async function generateNotes({ count = 5, model = 'gemini' } = {}) {
+export async function generateNotes({ count = 5, model = 'local' } = {}) {
   const r = await client.post('/generate/notes', { count, model })
   return r.data
 }
@@ -62,7 +68,7 @@ export async function generateNotes({ count = 5, model = 'gemini' } = {}) {
 // Backend: POST /generate/flashcards
 // Body:    { count?: number, model?: string }
 // Returns: { flashcards: Array<{ question: string, answer: string }> }
-export async function generateFlashcards({ count = 10, model = 'gemini' } = {}) {
+export async function generateFlashcards({ count = 10, model = 'local' } = {}) {
   const r = await client.post('/generate/flashcards', { count, model })
   return r.data
 }
@@ -76,7 +82,7 @@ export async function generateFlashcards({ count = 10, model = 'gemini' } = {}) 
 //     options?: string[],   // MCQ only
 //     answer: string|number // string for short/long, index for MCQ
 //   }> }
-export async function generateQuestions({ count = 10, model = 'gemini' } = {}) {
+export async function generateQuestions({ count = 10, model = 'local' } = {}) {
   const r = await client.post('/generate/questions', { count, model })
   return r.data
 }
@@ -89,7 +95,7 @@ export async function generateQuestions({ count = 10, model = 'gemini' } = {}) {
 //     options: string[],
 //     answer: number   // 0-based correct option index
 //   }> }
-export async function generateQuiz({ count = 8, model = 'gemini' } = {}) {
+export async function generateQuiz({ count = 8, model = 'local' } = {}) {
   const r = await client.post('/generate/quiz', { count, model })
   return r.data
 }
@@ -98,25 +104,20 @@ export async function generateQuiz({ count = 8, model = 'gemini' } = {}) {
 // Backend: POST /chat
 // Body:    { question: string }
 // Returns: { answer: string }
-export async function chat(question) {
-  const r = await client.post('/chat', { question })
+export async function chat(question, model = 'local') {
+  const r = await client.post('/chat', { question, model })
   return r.data
 }
 
-// ─── List ingested documents (optional) ──────────────────────────────────────
 export async function listDocuments() {
-  try {
-    const r = await client.get('/documents')
-    return r.data
-  } catch {
-    return { documents: [] }
-  }
+  return (await client.get('/documents')).data
 }
 
-// ─── Error helper ─────────────────────────────────────────────────────────────
+export async function deleteDocument(name) {
+  return client.delete('/documents/' + encodeURIComponent(name))
+}
+
 export function apiError(err) {
-  if (err?.response?.data?.detail) return err.response.data.detail
-  if (err?.response?.data?.message) return err.response.data.message
-  if (err?.message) return err.message
-  return 'Unknown error'
+  const detail = err?.response?.data?.detail
+  return typeof detail === 'string' ? detail : detail?.[0]?.msg || err.message || 'Service unavailable'
 }

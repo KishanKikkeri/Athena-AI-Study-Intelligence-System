@@ -1,26 +1,8 @@
 import React, { useState, useCallback } from 'react'
 import toast from 'react-hot-toast'
-import { generateQuiz } from '../services/api'
-import { Spinner, GenerateBar, NoIngest, ViewHeader, SmallBtn } from '../components/UI'
-import styles from './QuizView.module.css'
-
-const MOCK_QUIZ = [
-  { question: 'What is supervised learning?',
-    options: ['Learning without labels','Training on labeled data','Rewarding agents','Compressing data'],
-    answer: 1 },
-  { question: 'Which optimizer adapts the learning rate for each parameter?',
-    options: ['SGD','Batch GD','Adam','Perceptron'],
-    answer: 2 },
-  { question: 'What does "dropout" do during training?',
-    options: ['Increases weights','Randomly zeros neurons','Adds L2 penalty','Reduces batch size'],
-    answer: 1 },
-  { question: 'What is the purpose of a validation set?',
-    options: ['To train the model','To tune hyperparameters','To test final performance','To store embeddings'],
-    answer: 1 },
-  { question: 'Which layer type is most common in image recognition CNNs?',
-    options: ['Recurrent','Dense / Fully Connected','Convolutional','Embedding'],
-    answer: 2 },
-]
+import { generateQuiz, apiError } from '../services/api'
+import { Spinner, GenerateBar, NoIngest, ViewHeader, SmallBtn } from '../components/Ui'
+import styles from './Quizview.module.css'
 
 export default function QuizView({ settings, hasIngested }) {
   const [quizData,  setQuizData]  = useState([])
@@ -37,10 +19,9 @@ export default function QuizView({ settings, hasIngested }) {
       const qs = data.questions || data.quiz || data
       setQuizData(qs)
       startQuiz(qs)
-    } catch {
-      setQuizData(MOCK_QUIZ)
-      startQuiz(MOCK_QUIZ)
-      toast('Demo mode: showing sample quiz', { icon: '💡' })
+    } catch (err) {
+      toast.error(apiError(err))
+      setPhase("idle")
     }
   }
 

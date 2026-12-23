@@ -1,29 +1,14 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
-import { generateQuestions } from '../services/api'
-import { Spinner, GenerateBar, NoIngest, ViewHeader, SmallBtn } from '../components/UI'
-import styles from './QuestionsView.module.css'
+import { generateQuestions, apiError } from '../services/api'
+import { Spinner, GenerateBar, NoIngest, ViewHeader, SmallBtn } from '../components/Ui'
+import styles from './Questionsview.module.css'
 
 const FILTERS = [
   { id: 'all',   label: 'All' },
   { id: 'mcq',   label: 'MCQ' },
   { id: 'short', label: 'Short Answer' },
   { id: 'long',  label: 'Long Answer' },
-]
-
-const MOCK_QS = [
-  { type:'mcq',   question:'Which of the following best describes supervised learning?',
-    options:['Learning without labeled data','Training on labeled input-output pairs','Rewarding an agent for actions','Clustering similar data points'],
-    answer: 1 },
-  { type:'mcq',   question:'What does the ReLU activation function compute?',
-    options:['1/(1+e^-x)','max(0, x)','tanh(x)','x² / 2'],
-    answer: 1 },
-  { type:'short', question:'Briefly explain what gradient descent does in neural network training.',
-    answer:'Gradient descent minimises the loss function by computing gradients and iteratively updating model parameters in the direction of steepest descent, reducing prediction error over successive training steps.' },
-  { type:'short', question:'What is the vanishing gradient problem?',
-    answer:'In deep networks, gradients shrink exponentially as they propagate backward through many layers with saturating activations (e.g., sigmoid), making early layers learn very slowly or not at all.' },
-  { type:'long',  question:'Discuss the trade-offs between L1 and L2 regularisation. When would you prefer one over the other?',
-    answer:'L1 (Lasso) adds a sum-of-absolute-values penalty which promotes sparsity — many weights become exactly zero — making it useful for feature selection in high-dimensional problems. L2 (Ridge) adds a sum-of-squares penalty which distributes weight values more smoothly without zeroing them. L2 generally yields better performance when all features are relevant, while L1 is preferred when you expect only a small subset of features to matter. Elastic Net combines both.' },
 ]
 
 function MCQCard({ q, idx }) {
@@ -113,9 +98,8 @@ export default function QuestionsView({ settings, hasIngested }) {
       const data = await generateQuestions({ count: settings.count, model: settings.model })
       setQuestions(data.questions || data)
       toast.success('Questions generated!')
-    } catch {
-      setQuestions(MOCK_QS)
-      toast('Demo mode: showing sample questions', { icon: '💡' })
+    } catch (err) {
+      toast.error(apiError(err))
     } finally {
       setLoading(false)
     }

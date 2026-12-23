@@ -1,5 +1,5 @@
 import React from 'react'
-import styles from './UI.module.css'
+import styles from './Ui.module.css'
 
 export function Spinner({ label = 'Loading…' }) {
   return (

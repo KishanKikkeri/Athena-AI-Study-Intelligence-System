@@ -1,0 +1,22 @@
+name: Study workflow
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt reportlab playwright
+      - run: python -m unittest discover -s tests -v
+      - run: docker build -t athena .
+      - run: |
+          docker run -d --name study -p 127.0.0.1:8000:8000 athena
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS localhost:8000/api/
+          python tests/browser.py
+      - if: failure()
+        run: docker logs study

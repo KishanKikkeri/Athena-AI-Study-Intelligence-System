@@ -6,10 +6,10 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      // Proxy all /api/* calls → FastAPI backend at localhost:8000
+      // Proxy all /api/* calls → FastAPI backend at 127.0.0.1:8000
       // The frontend strips /api and hits the backend directly
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },

@@ -1,0 +1,10 @@
+.shell { display:flex; flex-direction:column; height:100dvh; min-height:0 }
+.body { display:flex; flex:1; min-height:0 }
+.main { flex:1; min-width:0; overflow:auto; padding:clamp(14px,3vw,42px) }
+@media(max-width:760px) {
+  .shell { overflow:auto }
+  .body { flex-direction:column; flex:none }
+  .body :global(#sidebar) { width:100%; max-width:none; height:auto; display:flex; flex-shrink:0 }
+  .shell :global(#navbar) { overflow-x:auto; flex-shrink:0 }
+  .main { flex:none; min-height:60vh }
+}
