@@ -585,13 +585,12 @@ class TestTC08_Chat:
     def test_assistant_responds(self, driver):
         upload_and_ingest(driver, "Gradient descent minimizes a loss function.")
         click_tab(driver, "chat")
-        driver.find_element(By.ID, "chatInput").send_keys("Summarise the document")
+        driver.find_element(By.ID, "chatInput").send_keys("What does gradient descent minimize?")
         driver.find_element(By.ID, "chatSendBtn").click()
         WebDriverWait(driver, LLM_WAIT).until(
-            lambda d: len(d.find_elements(By.CSS_SELECTOR, "[class*='assistant']")) >= 2
+            lambda d: any("minimizes a loss function" in bubble.text
+                          for bubble in d.find_elements(By.CSS_SELECTOR, "#chatMessages [class*='assistant']"))
         )
-        responses = driver.find_elements(By.CSS_SELECTOR, "[class*='assistant']")
-        assert len(responses[-1].text.strip()) > 10
 
     def test_empty_message_not_sent(self, driver):
         click_tab(driver, "chat")
