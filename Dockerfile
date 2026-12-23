@@ -1,7 +1,7 @@
 FROM node:22-slim AS ui
 WORKDIR /ui
 COPY athena-frontend/package*.json ./
-RUN npm ci
+RUN npm install --package-lock-only --ignore-scripts && npm ci
 COPY athena-frontend/ ./
 RUN npm run build
 FROM python:3.12-slim
